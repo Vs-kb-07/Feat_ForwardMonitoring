@@ -1,15 +1,9 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="Process" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="Process" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:f="clr-namespace:Feat_ForwordMonitoring;assembly=DataService.Feat_ForwordMonitoring" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:uda="clr-namespace:UiPath.DataService.Activities;assembly=UiPath.DataService.Activities.Core" xmlns:udam="clr-namespace:UiPath.DataService.Activities.Models;assembly=UiPath.DataService.Activities.Core" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
-    <x:Property Name="in_dict_AllExcel_data" Type="InArgument(scg:Dictionary(x:String, sd:DataTable))" />
-    <x:Property Name="in_list_transactionData" Type="InArgument(scg:List(sd:DataRow))" />
-    <x:Property Name="INOUT_TRANSACTION_NUMBER" Type="InOutArgument(x:Int32)" />
+    <x:Property Name="in_dt_transactionData" Type="InArgument(sd:DataTable)" />
     <x:Property sap2010:Annotation.AnnotationText="Transaction item to be processed." Name="in_TransactionItem" Type="InArgument(sd:DataRow)" />
     <x:Property sap2010:Annotation.AnnotationText="Dictionary structure to store configuration data of the process (settings, constants and assets)." Name="in_Config" Type="InOutArgument(scg:Dictionary(x:String, x:Object))" />
-    <x:Property Name="OUT_USERFULL_NAME" Type="InArgument(x:String)" />
   </x:Members>
-  <this:Process.OUT_USERFULL_NAME>
-    <InArgument x:TypeArguments="x:String" />
-  </this:Process.OUT_USERFULL_NAME>
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
@@ -52,6 +46,12 @@
       <x:String>UiPath.Excel.Activities</x:String>
       <x:String>System.Reflection</x:String>
       <x:String>System.Numerics</x:String>
+      <x:String>UiPath.DataService.Activities</x:String>
+      <x:String>UiPath.DataService.Definition</x:String>
+      <x:String>UiPath.DataService.Activities.Models</x:String>
+      <x:String>UiPath.Shared.Activities</x:String>
+      <x:String>Feat_ForwordMonitoring</x:String>
+      <x:String>System.Globalization</x:String>
     </scg:List>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -116,9 +116,14 @@
       <AssemblyReference>System.Collections.Immutable</AssemblyReference>
       <AssemblyReference>System.Linq.Parallel</AssemblyReference>
       <AssemblyReference>System.Linq.Queryable</AssemblyReference>
+      <AssemblyReference>netstandard</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Activities.Core</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Definition</AssemblyReference>
+      <AssemblyReference>System.Linq.Async</AssemblyReference>
+      <AssemblyReference>DataService.Feat_ForwordMonitoring</AssemblyReference>
     </scg:List>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Invoke major steps of the business process, which are usually implemented by multiple subworkflows.&#xA;&#xA;If a BusinessRuleException is thrown, the transaction is skipped. &#xA;If another kind of exception occurs, the current transaction can be retried. " DisplayName="Process" sap:VirtualizedContainerService.HintSize="711.6237623762377,2901.861386138614" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Invoke major steps of the business process, which are usually implemented by multiple subworkflows.&#xA;&#xA;If a BusinessRuleException is thrown, the transaction is skipped. &#xA;If another kind of exception occurs, the current transaction can be retried. " DisplayName="Process" sap:VirtualizedContainerService.HintSize="666.950495049505,2970.2970297029706" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="sd:DataTable" Name="dt_forword" />
       <Variable x:TypeArguments="sd:DataRow" Name="drForwordPromoCode" />
@@ -132,418 +137,508 @@
         <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <ui:LogMessage DisplayName="Log Message Process Start" sap:VirtualizedContainerService.HintSize="521.8217821782179,173.94059405940595" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Started Process&quot;]" />
-    <Sequence sap2010:Annotation.AnnotationText="in this sequence " sap:VirtualizedContainerService.HintSize="521.8217821782179,2628.1188118811883" sap2010:WorkflowViewState.IdRef="Sequence_2">
+    <ui:LogMessage DisplayName="Log Message Process Start" sap:VirtualizedContainerService.HintSize="506.61386138613864,173.94059405940595" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Started Process&quot;]" />
+    <Assign DisplayName="Assign -CurrentTranscation sheetName" sap:VirtualizedContainerService.HintSize="506.61386138613864,57.02970297029703" sap2010:WorkflowViewState.IdRef="Assign_27">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[sheetName]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[CStr(in_TransactionItem("AreaSheet"))]</InArgument>
+      </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+          <x:Boolean x:Key="IsPinned">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </Assign>
+    <ui:ReadRange Range="{x:Null}" WorkbookPathResource="{x:Null}" AddHeaders="True" sap2010:Annotation.AnnotationText="read the workbook3 (fusion) and store in datastable &quot;dt_fusion_sheet" DataTable="[dt_FusionSheet]" DisplayName="Read Range Workbook3(fusion)" sap:VirtualizedContainerService.HintSize="506.61386138613864,100.75247524752476" sap2010:WorkflowViewState.IdRef="ReadRange_4" SheetName="Sheet1" WorkbookPath="[in_Config(&quot;workbook3_fusion_sheet&quot;).ToString()]">
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+          <x:Boolean x:Key="IsPinned">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </ui:ReadRange>
+    <ui:LogMessage DisplayName="Log Message - Reading file" sap:VirtualizedContainerService.HintSize="506.61386138613864,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_16" Level="Info" Message="[&quot;Reading fusion sheet Successfully&quot;]">
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+          <x:Boolean x:Key="IsPinned">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </ui:LogMessage>
+    <If Condition="[Not String.IsNullOrEmpty(in_TransactionItem(&quot;CompPassRegCode&quot;).ToString()) AndAlso in_TransactionItem(&quot;HasAVPApprovedApprovedDeclinedPending&quot;).ToString().Equals(&quot;approve&quot;)]" DisplayName="If Transaction Item Has Approved Promocode" sap:VirtualizedContainerService.HintSize="506.61386138613864,2481.742574257426" sap2010:WorkflowViewState.IdRef="If_8">
       <sap:WorkflowViewStateService.ViewState>
         <scg:Dictionary x:TypeArguments="x:String, x:Object">
           <x:Boolean x:Key="IsExpanded">True</x:Boolean>
           <x:Boolean x:Key="IsPinned">False</x:Boolean>
-          <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
         </scg:Dictionary>
       </sap:WorkflowViewStateService.ViewState>
-      <ui:ReadRange Range="{x:Null}" WorkbookPathResource="{x:Null}" AddHeaders="True" sap2010:Annotation.AnnotationText="read the workbook3 (fusion) and store in datastable &quot;dt_fusion_sheet" DataTable="[dt_FusionSheet]" DisplayName="Read Range Workbook3(fusion)" sap:VirtualizedContainerService.HintSize="487.6039603960396,100.75247524752476" sap2010:WorkflowViewState.IdRef="ReadRange_1" SheetName="Sheet1" WorkbookPath="[in_Config(&quot;workbook3_fusion_sheet&quot;).ToString()]">
-        <sap:WorkflowViewStateService.ViewState>
-          <scg:Dictionary x:TypeArguments="x:String, x:Object">
-            <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-            <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-            <x:Boolean x:Key="IsPinned">False</x:Boolean>
-          </scg:Dictionary>
-        </sap:WorkflowViewStateService.ViewState>
-      </ui:ReadRange>
-      <ui:LogMessage DisplayName="Log Message - Reading file" sap:VirtualizedContainerService.HintSize="487.6039603960396,173.94059405940595" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Info" Message="[&quot;Reading fusion sheet&quot;]">
-        <sap:WorkflowViewStateService.ViewState>
-          <scg:Dictionary x:TypeArguments="x:String, x:Object">
-            <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-            <x:Boolean x:Key="IsPinned">False</x:Boolean>
-          </scg:Dictionary>
-        </sap:WorkflowViewStateService.ViewState>
-      </ui:LogMessage>
-      <Assign DisplayName="getting sheet Name" sap:VirtualizedContainerService.HintSize="487.6039603960396,115.00990099009901" sap2010:WorkflowViewState.IdRef="Assign_2">
-        <Assign.To>
-          <OutArgument x:TypeArguments="x:String">[sheetName]</OutArgument>
-        </Assign.To>
-        <Assign.Value>
-          <InArgument x:TypeArguments="x:String">[in_dict_AllExcel_data.FirstOrDefault(Function(kvp) kvp.Value Is in_TransactionItem.Table).Key]</InArgument>
-        </Assign.Value>
-      </Assign>
-      <If Condition="[Not String.IsNullOrEmpty(in_TransactionItem(&quot;Comp Pass Reg Code&quot;).ToString()) AndAlso in_TransactionItem(&quot;Has AVP Approved (Approved/Declined/Pending)?&quot;).ToString().Equals(&quot;Approved&quot;)]" DisplayName="If Transaction Item Has Approved Promocode" sap:VirtualizedContainerService.HintSize="487.6039603960396,2077.782178217822" sap2010:WorkflowViewState.IdRef="If_1">
-        <sap:WorkflowViewStateService.ViewState>
-          <scg:Dictionary x:TypeArguments="x:String, x:Object">
-            <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-            <x:Boolean x:Key="IsPinned">False</x:Boolean>
-          </scg:Dictionary>
-        </sap:WorkflowViewStateService.ViewState>
-        <If.Then>
-          <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="485.70297029702976,1915.2475247524753" sap2010:WorkflowViewState.IdRef="Sequence_4">
-            <sap:WorkflowViewStateService.ViewState>
-              <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                <x:Boolean x:Key="IsPinned">False</x:Boolean>
-              </scg:Dictionary>
-            </sap:WorkflowViewStateService.ViewState>
-            <ui:LogMessage DisplayName="User Info" sap:VirtualizedContainerService.HintSize="451.4851485148515,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Info" Message="[&quot;Processing user: &quot; + in_TransactionItem(&quot;Customer Full Name&quot;).ToString() + &quot; | PromoCode: &quot; + in_TransactionItem(&quot;Comp Pass Reg Code&quot;).ToString()]">
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                  <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-            </ui:LogMessage>
-            <Assign DisplayName="finded promoCode in fusion sheet" sap:VirtualizedContainerService.HintSize="451.4851485148515,115.00990099009901" sap2010:WorkflowViewState.IdRef="Assign_5">
-              <Assign.To>
-                <OutArgument x:TypeArguments="sd:DataRow">[dr_FusionPromoCode]</OutArgument>
-              </Assign.To>
-              <Assign.Value>
-                <InArgument x:TypeArguments="sd:DataRow">[dt_FusionSheet.AsEnumerable().Where(Function(row) row("Promo Code").ToString().Trim().Equals(in_TransactionItem("Comp Pass Reg Code").ToString().Trim())).FirstOrDefault()]</InArgument>
-              </Assign.Value>
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                  <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-            </Assign>
-            <If sap2010:Annotation.AnnotationText="if promocode is finded in fusion then Assign &quot;Y&quot; with date" Condition="[dr_FusionPromoCode IsNot Nothing]" DisplayName="If promocode " sap:VirtualizedContainerService.HintSize="451.4851485148515,1683.3267326732675" sap2010:WorkflowViewState.IdRef="If_2">
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-              <If.Then>
-                <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.5841584158416,843.0891089108911" sap2010:WorkflowViewState.IdRef="Sequence_9">
-                  <sap:WorkflowViewStateService.ViewState>
-                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                      <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                    </scg:Dictionary>
-                  </sap:WorkflowViewStateService.ViewState>
-                  <ui:LogMessage DisplayName="Log Message - Find code" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_6" Level="Info" Message="[&quot;Promocode founded in fusion file.&quot;]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:LogMessage>
-                  <ui:MultipleAssign sap2010:Annotation.AnnotationText="promo code found Assign &quot;Y&quot; with currentdate" DisplayName="Multiple Assign &quot;Y&quot; with monitoring date" sap:VirtualizedContainerService.HintSize="415.3663366336634,87.44554455445545" sap2010:WorkflowViewState.IdRef="MultipleAssign_2">
-                    <ui:MultipleAssign.AssignOperations>
-                      <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
-                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
-                          <ui:AssignOperation.To>
-                            <OutArgument x:TypeArguments="x:Object">[in_list_transactionData(INOUT_TRANSACTION_NUMBER - 1)("Registered (Y/N)")]</OutArgument>
-                          </ui:AssignOperation.To>
-                          <ui:AssignOperation.Value>
-                            <InArgument x:TypeArguments="x:Object">["Y"]</InArgument>
-                          </ui:AssignOperation.Value>
-                        </ui:AssignOperation>
-                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_5">
-                          <ui:AssignOperation.To>
-                            <OutArgument x:TypeArguments="x:Object">[in_list_transactionData(INOUT_TRANSACTION_NUMBER - 1)("date_reminder")]</OutArgument>
-                          </ui:AssignOperation.To>
-                          <ui:AssignOperation.Value>
-                            <InArgument x:TypeArguments="x:Object">[date.Today.ToString("MM-dd-yyyy")]</InArgument>
-                          </ui:AssignOperation.Value>
-                        </ui:AssignOperation>
-                      </scg:List>
-                    </ui:MultipleAssign.AssignOperations>
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:MultipleAssign>
-                  <ui:WriteRange StartingCell="{x:Null}" WorkbookPathResource="{x:Null}" sap2010:Annotation.AnnotationText="Updation the tracker which is WorkBook 1 with &quot;Y&quot; and date" DataTable="[in_dict_AllExcel_data(sheetName)]" DisplayName="Upadating the tracker sheet" sap:VirtualizedContainerService.HintSize="415.3663366336634,100.75247524752476" sap2010:WorkflowViewState.IdRef="WriteRange_2" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook1_tracker_sheet&quot;).ToString()]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:WriteRange>
-                  <ui:LogMessage DisplayName="Log Message - Updated tracker file" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_10" Level="Info" Message="[&quot;Updated tracker sheet.&quot;]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:LogMessage>
-                  <ui:ReadRange Range="{x:Null}" WorkbookPathResource="{x:Null}" AddHeaders="True" DataTable="[dt_forword]" DisplayName="Read Range Workbook-2(forword)" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="ReadRange_2" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook2_forword_sheet&quot;).ToString()]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:ReadRange>
-                  <Assign DisplayName="Find Promocode Row in Workbook-2(forword)" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="Assign_6">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="sd:DataRow">[drForwordPromoCode]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="sd:DataRow">[dt_forword.AsEnumerable().Where(Function(row) row("Code or Pass").ToString().Trim().Equals(in_TransactionItem("Comp Pass Reg Code").ToString().Trim())).FirstOrDefault()]</InArgument>
-                    </Assign.Value>
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </Assign>
-                  <Assign sap2010:Annotation.AnnotationText="Assign the customer name from fusion sheet" DisplayName="Assign Attendee Registered Name from fusion(forword)" sap:VirtualizedContainerService.HintSize="415.3663366336634,87.44554455445545" sap2010:WorkflowViewState.IdRef="Assign_8">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Attendee Registered Name_1")]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Object">[dr_FusionPromoCode("First Name").ToString.Trim() + " " +dr_FusionPromoCode("Last Name").ToString.Trim()]</InArgument>
-                    </Assign.Value>
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </Assign>
-                  <Assign sap2010:Annotation.AnnotationText="Assign registration Status &quot;Registrated&quot; " DisplayName="Assign-Registration Status" sap:VirtualizedContainerService.HintSize="415.3663366336634,87.44554455445545" sap2010:WorkflowViewState.IdRef="Assign_11">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Registration Status")]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Object">["Registered"]</InArgument>
-                    </Assign.Value>
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </Assign>
-                  <If sap2010:Annotation.AnnotationText="cheeking the name matchess or not" Condition="[drForwordPromoCode(&quot;Attendee Registered Name&quot;).ToString.ToLower.Equals(drForwordPromoCode(&quot;Attendee Registered Name_1&quot;).ToString.ToLower)]" DisplayName="If Name Matches" sap:VirtualizedContainerService.HintSize="415.3663366336634,87.44554455445545" sap2010:WorkflowViewState.IdRef="If_4">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                    <If.Then>
-                      <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="468.59405940594064,165.3861386138614" sap2010:WorkflowViewState.IdRef="Sequence_13">
-                        <sap:WorkflowViewStateService.ViewState>
-                          <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                            <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                          </scg:Dictionary>
-                        </sap:WorkflowViewStateService.ViewState>
-                        <Assign DisplayName="Assign Match" sap:VirtualizedContainerService.HintSize="434.3762376237624,105.50495049504951" sap2010:WorkflowViewState.IdRef="Assign_15">
-                          <Assign.To>
-                            <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Mismatch with attendee")]</OutArgument>
-                          </Assign.To>
-                          <Assign.Value>
-                            <InArgument x:TypeArguments="x:Object">["Match"]</InArgument>
-                          </Assign.Value>
-                          <sap:WorkflowViewStateService.ViewState>
-                            <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                              <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                            </scg:Dictionary>
-                          </sap:WorkflowViewStateService.ViewState>
-                        </Assign>
-                      </Sequence>
-                    </If.Then>
-                    <If.Else>
-                      <Sequence DisplayName="Else" sap:VirtualizedContainerService.HintSize="468.59405940594064,165.3861386138614" sap2010:WorkflowViewState.IdRef="Sequence_14">
-                        <sap:WorkflowViewStateService.ViewState>
-                          <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                            <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                          </scg:Dictionary>
-                        </sap:WorkflowViewStateService.ViewState>
-                        <Assign DisplayName="Assign Miss Match" sap:VirtualizedContainerService.HintSize="434.3762376237624,105.50495049504951" sap2010:WorkflowViewState.IdRef="Assign_16">
-                          <Assign.To>
-                            <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Mismatch with attendee")]</OutArgument>
-                          </Assign.To>
-                          <Assign.Value>
-                            <InArgument x:TypeArguments="x:Object">["Miss Match"]</InArgument>
-                          </Assign.Value>
-                          <sap:WorkflowViewStateService.ViewState>
-                            <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                              <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                            </scg:Dictionary>
-                          </sap:WorkflowViewStateService.ViewState>
-                        </Assign>
-                      </Sequence>
-                    </If.Else>
-                  </If>
-                  <ui:WriteRange StartingCell="{x:Null}" WorkbookPathResource="{x:Null}" DataTable="[dt_forword]" DisplayName="Updating Excel Workbook2(forword)" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="WriteRange_5" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook2_forword_sheet&quot;).ToString()]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:WriteRange>
-                  <ui:LogMessage DisplayName="Log Message -Updated forword file" sap:VirtualizedContainerService.HintSize="415.3663366336634,47.52475247524753" sap2010:WorkflowViewState.IdRef="LogMessage_11" Level="Info" Message="[&quot;updated the forwordSheet&quot;]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:LogMessage>
-                </Sequence>
-              </If.Then>
-              <If.Else>
-                <Sequence sap2010:Annotation.AnnotationText="if promocode is not regesterd in fusion sheet then perfoming given below" DisplayName="Else" sap:VirtualizedContainerService.HintSize="449.5841584158416,681.5049504950496" sap2010:WorkflowViewState.IdRef="Sequence_10">
-                  <sap:WorkflowViewStateService.ViewState>
-                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                      <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-                    </scg:Dictionary>
-                  </sap:WorkflowViewStateService.ViewState>
-                  <ui:LogMessage DisplayName="Log Message - code Not founded" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_13" Level="Info" Message="[&quot;Promocode Not-founded in fusion file.&quot;]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:LogMessage>
-                  <ui:MultipleAssign sap2010:Annotation.AnnotationText="not found promo then assign &quot;N&quot; with currentdata" DisplayName="Multiple Assign &quot;N&quot; with Monitoring date" sap:VirtualizedContainerService.HintSize="415.3663366336634,87.44554455445545" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
-                    <ui:MultipleAssign.AssignOperations>
-                      <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
-                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
-                          <ui:AssignOperation.To>
-                            <OutArgument x:TypeArguments="x:Object">[in_list_transactiondata(INOUT_TRANSACTION_NUMBER - 1)("Registered (Y/N)")]</OutArgument>
-                          </ui:AssignOperation.To>
-                          <ui:AssignOperation.Value>
-                            <InArgument x:TypeArguments="x:Object">["N"]</InArgument>
-                          </ui:AssignOperation.Value>
-                        </ui:AssignOperation>
-                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
-                          <ui:AssignOperation.To>
-                            <OutArgument x:TypeArguments="x:Object">[in_list_transactiondata(INOUT_TRANSACTION_NUMBER - 1)("date_reminder")]</OutArgument>
-                          </ui:AssignOperation.To>
-                          <ui:AssignOperation.Value>
-                            <InArgument x:TypeArguments="x:Object">[date.Today.ToString("MM-dd-yyyy")]</InArgument>
-                          </ui:AssignOperation.Value>
-                        </ui:AssignOperation>
-                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
-                          <ui:AssignOperation.To>
-                            <OutArgument x:TypeArguments="x:Object">[in_list_transactiondata(INOUT_TRANSACTION_NUMBER - 1)("aging_since code sent")]</OutArgument>
-                          </ui:AssignOperation.To>
-                          <ui:AssignOperation.Value>
-                            <InArgument x:TypeArguments="x:Object" xml:space="preserve">[CInt((CDate(in_list_transactionData(INOUT_TRANSACTION_NUMBER - 1)("date_reminder")) - 
-      CDate(in_list_transactionData(INOUT_TRANSACTION_NUMBER - 1)("date_codes sent to rep"))).TotalDays)]</InArgument>
-                          </ui:AssignOperation.Value>
-                        </ui:AssignOperation>
-                      </scg:List>
-                    </ui:MultipleAssign.AssignOperations>
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:MultipleAssign>
-                  <ui:WriteRange StartingCell="{x:Null}" WorkbookPathResource="{x:Null}" sap2010:Annotation.AnnotationText="Updation the tracker which is WorkBook1 with &quot;N&quot; and date" DataTable="[in_dict_AllExcel_data(sheetName)]" DisplayName="Upadating the tracker sheet" sap:VirtualizedContainerService.HintSize="415.3663366336634,100.75247524752476" sap2010:WorkflowViewState.IdRef="WriteRange_3" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook1_tracker_sheet&quot;).ToString()]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:WriteRange>
-                  <ui:LogMessage DisplayName="Log Message - Updated tracker file" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_14" Level="Info" Message="[&quot;Updated tracker sheet.&quot;]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:LogMessage>
-                  <ui:ReadRange Range="{x:Null}" WorkbookPathResource="{x:Null}" AddHeaders="True" DataTable="[dt_forword]" DisplayName="Read Range Workbook-2(forword)" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="ReadRange_3" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook2_forword_sheet&quot;).ToString()]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:ReadRange>
-                  <Assign DisplayName="Find Promocode Row in Workbook-2" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="Assign_7">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="sd:DataRow">[drForwordPromoCode]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="sd:DataRow">[dt_forword.AsEnumerable().Where(Function(row) row("Code or Pass").ToString().Trim().Equals(in_TransactionItem("Comp Pass Reg Code").ToString().Trim())).FirstOrDefault()]</InArgument>
-                    </Assign.Value>
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </Assign>
-                  <Assign DisplayName="Assign-Non-Registration Status" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="Assign_17">
-                    <Assign.To>
-                      <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Registration Status")]</OutArgument>
-                    </Assign.To>
-                    <Assign.Value>
-                      <InArgument x:TypeArguments="x:Object">["Non-Registered"]</InArgument>
-                    </Assign.Value>
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </Assign>
-                  <ui:WriteRange StartingCell="{x:Null}" WorkbookPathResource="{x:Null}" DataTable="[dt_forword]" DisplayName="Updating Excel Workbook2(forword)" sap:VirtualizedContainerService.HintSize="415.3663366336634,57.02970297029703" sap2010:WorkflowViewState.IdRef="WriteRange_4" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook2_forword_sheet&quot;).ToString()]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:WriteRange>
-                  <ui:LogMessage DisplayName="Log Message -Updated forword file" sap:VirtualizedContainerService.HintSize="415.3663366336634,47.52475247524753" sap2010:WorkflowViewState.IdRef="LogMessage_15" Level="Info" Message="[&quot;updated the forwordSheet&quot;]">
-                    <sap:WorkflowViewStateService.ViewState>
-                      <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                        <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                        <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                      </scg:Dictionary>
-                    </sap:WorkflowViewStateService.ViewState>
-                  </ui:LogMessage>
-                </Sequence>
-              </If.Else>
-            </If>
-          </Sequence>
-        </If.Then>
-        <If.Else>
-          <Sequence DisplayName="Else" sap:VirtualizedContainerService.HintSize="485.70297029702976,24.712871287128714" sap2010:WorkflowViewState.IdRef="Sequence_3">
+      <If.Then>
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="504.71287128712873,2328.712871287129" sap2010:WorkflowViewState.IdRef="Sequence_26">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+              <x:Boolean x:Key="IsPinned">False</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <ui:LogMessage DisplayName="User Info" sap:VirtualizedContainerService.HintSize="470.49504950495054,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_25" Level="Info" Message="[&quot;Processing user: &quot; + in_TransactionItem(&quot;CustomerFullName&quot;).ToString() + &quot; | PromoCode: &quot; + in_TransactionItem(&quot;CompPassRegCode&quot;).ToString()]">
             <sap:WorkflowViewStateService.ViewState>
               <scg:Dictionary x:TypeArguments="x:String, x:Object">
                 <x:Boolean x:Key="IsExpanded">False</x:Boolean>
                 <x:Boolean x:Key="IsPinned">False</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-          </Sequence>
-        </If.Else>
-      </If>
-      <ui:LogMessage DisplayName="Log Message -Updating &quot;Y|N&quot; in tracker" sap:VirtualizedContainerService.HintSize="487.6039603960396,47.52475247524753" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;update to tracker with Y/N&quot;]">
-        <sap:WorkflowViewStateService.ViewState>
-          <scg:Dictionary x:TypeArguments="x:String, x:Object">
-            <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-            <x:Boolean x:Key="IsPinned">False</x:Boolean>
-          </scg:Dictionary>
-        </sap:WorkflowViewStateService.ViewState>
-      </ui:LogMessage>
-    </Sequence>
+          </ui:LogMessage>
+          <Assign DisplayName="finded promoCode in fusion sheet" sap:VirtualizedContainerService.HintSize="470.49504950495054,115.00990099009901" sap2010:WorkflowViewState.IdRef="Assign_28">
+            <Assign.To>
+              <OutArgument x:TypeArguments="sd:DataRow">[dr_FusionPromoCode]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="sd:DataRow">[dt_FusionSheet.AsEnumerable().Where(Function(row) row("Promo Code").ToString().Trim().Equals(in_TransactionItem("CompPassRegCode").ToString().Trim())).FirstOrDefault()]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                <x:Boolean x:Key="IsPinned">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+          <If sap2010:Annotation.AnnotationText="if promocode is finded in fusion then Assign &quot;Y&quot; with date" Condition="[dr_FusionPromoCode IsNot Nothing]" DisplayName="If promocode " sap:VirtualizedContainerService.HintSize="470.49504950495054,2096.792079207921" sap2010:WorkflowViewState.IdRef="If_9">
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+                <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                <x:Boolean x:Key="IsPinned">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+            <If.Then>
+              <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="468.59405940594064,1142.4950495049507" sap2010:WorkflowViewState.IdRef="Sequence_24">
+                <sap:WorkflowViewStateService.ViewState>
+                  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                    <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                  </scg:Dictionary>
+                </sap:WorkflowViewStateService.ViewState>
+                <ui:LogMessage DisplayName="Log Message - Find code" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_26" Level="Info" Message="[&quot;Promocode founded in fusion file.&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <ui:MultipleAssign sap2010:Annotation.AnnotationText="promo code found Assign &quot;Y&quot; with currentdate" DisplayName="Multiple Assign &quot;Y&quot; with monitoring date" sap:VirtualizedContainerService.HintSize="434.3762376237624,87.44554455445545" sap2010:WorkflowViewState.IdRef="MultipleAssign_5">
+                  <ui:MultipleAssign.AssignOperations>
+                    <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_11">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:Object">[in_TransactionItem("RegisteredYN")]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:Object">["Y"]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_12">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:Object">[in_TransactionItem("datereminder")]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:Object">[date.Today.ToString("MM-dd-yyyy")]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                    </scg:List>
+                  </ui:MultipleAssign.AssignOperations>
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                      <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:MultipleAssign>
+                <uda:UpdateEntityRecord x:TypeArguments="f:FeatForwardEntities" InputEntity="{x:Null}" IsInRecordView="{x:Null}" OutputEntity="{x:Null}" VisibleDynamicPropertiesInfo="{x:Null}" ContinueOnError="False" DisplayName="Update Entity Record" EntityId="73084690-7a8c-f011-b3cd-002248a1642d" ExpansionDepth="2" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="UpdateEntityRecord`1_1" InputEntityInFieldView="[new Feat_ForwordMonitoring.FeatForwardEntities() With {  .datereminder = DateTime.ParseExact(DateTime.Today.ToString(&quot;MM-dd-yyyy&quot;), &quot;MM-dd-yyyy&quot;, System.Globalization.CultureInfo.InvariantCulture),  .RegisteredYN = &quot;Y&quot;, .Id = Guid.Parse(in_TransactionItem(&quot;id&quot;).ToString()) }]" RecordId="[Guid.Parse(in_TransactionItem(&quot;id&quot;).ToString())]" TimeoutInMs="30000">
+                  <uda:UpdateEntityRecord.State>
+                    <udam:RecordState RequiredFieldCount="8">
+                      <udam:RecordState.SelectedFields>
+                        <scg:List x:TypeArguments="udam:DynamicEntityField" Capacity="2">
+                          <udam:DynamicEntityField Id="91084690-7a8c-f011-b3cd-002248a1642d" Name="datereminder">
+                            <udam:DynamicEntityField.ArgumentValue>
+                              <InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(DateTime.Today.ToString("MM-dd-yyyy"), "MM-dd-yyyy", System.Globalization.CultureInfo.InvariantCulture)]</InArgument>
+                            </udam:DynamicEntityField.ArgumentValue>
+                          </udam:DynamicEntityField>
+                          <udam:DynamicEntityField Id="8f084690-7a8c-f011-b3cd-002248a1642d" Name="RegisteredYN">
+                            <udam:DynamicEntityField.ArgumentValue>
+                              <InArgument x:TypeArguments="x:String">Y</InArgument>
+                            </udam:DynamicEntityField.ArgumentValue>
+                          </udam:DynamicEntityField>
+                        </scg:List>
+                      </udam:RecordState.SelectedFields>
+                    </udam:RecordState>
+                  </uda:UpdateEntityRecord.State>
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </uda:UpdateEntityRecord>
+                <ui:LogMessage DisplayName="Log Message - Updated Entities Data" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_27" Level="Info" Message="[&quot;Updated Entities Data Successfully.&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <ui:ReadRange Range="{x:Null}" WorkbookPathResource="{x:Null}" AddHeaders="True" DataTable="[dt_forword]" DisplayName="Read Range Workbook-2(forword)" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="ReadRange_7" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook2_forword_sheet&quot;).ToString()]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:ReadRange>
+                <ui:LogMessage DisplayName="Log Message -Read Forward File" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_32" Level="Info" Message="[&quot;Reading Forward File Sucessfully&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <Assign DisplayName="Find Promocode Row in Workbook-2(forword)" sap:VirtualizedContainerService.HintSize="434.3762376237624,115.00990099009901" sap2010:WorkflowViewState.IdRef="Assign_29">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="sd:DataRow">[drForwordPromoCode]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="sd:DataRow">[dt_forword.AsEnumerable().Where(Function(row) row("Code or Pass").ToString().Trim().Equals(in_TransactionItem("CompPassRegCode").ToString().Trim())).FirstOrDefault()]</InArgument>
+                  </Assign.Value>
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </Assign>
+                <ui:LogMessage DisplayName="Log Message -Promo Row" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_33" Level="Info" Message="[&quot;Successfully Founded promo Row&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <Assign sap2010:Annotation.AnnotationText="Assign the customer name from fusion sheet" DisplayName="Assign Attendee Registered Name from fusion(forword)" sap:VirtualizedContainerService.HintSize="434.3762376237624,87.44554455445545" sap2010:WorkflowViewState.IdRef="Assign_30">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Attendee Registered Name_1")]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:Object">[dr_FusionPromoCode("First Name").ToString.Trim() + " " +dr_FusionPromoCode("Last Name").ToString.Trim()]</InArgument>
+                  </Assign.Value>
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                      <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </Assign>
+                <ui:LogMessage DisplayName="Log Message -Attendee Name" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_34" Level="Info" Message="[&quot;Successfully Assign Attendee Name&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <Assign sap2010:Annotation.AnnotationText="Assign registration Status &quot;Registrated&quot; " DisplayName="Assign-Registration Status" sap:VirtualizedContainerService.HintSize="434.3762376237624,87.44554455445545" sap2010:WorkflowViewState.IdRef="Assign_31">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Registration Status")]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:Object">["Registered"]</InArgument>
+                  </Assign.Value>
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                      <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </Assign>
+                <ui:LogMessage DisplayName="Log Message - Reg Status" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_35" Level="Info" Message="[&quot;Successfully Assign Register Status&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <If sap2010:Annotation.AnnotationText="cheeking the name matchess or not" Condition="[drForwordPromoCode(&quot;Attendee Registered Name&quot;).ToString.ToLower.Equals(drForwordPromoCode(&quot;Attendee Registered Name_1&quot;).ToString.ToLower)]" DisplayName="If Name Matches" sap:VirtualizedContainerService.HintSize="434.3762376237624,87.44554455445545" sap2010:WorkflowViewState.IdRef="If_10">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                      <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                  <If.Then>
+                    <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="468.59405940594064,165.3861386138614" sap2010:WorkflowViewState.IdRef="Sequence_28">
+                      <sap:WorkflowViewStateService.ViewState>
+                        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                          <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                        </scg:Dictionary>
+                      </sap:WorkflowViewStateService.ViewState>
+                      <Assign DisplayName="Assign Match" sap:VirtualizedContainerService.HintSize="434.3762376237624,105.50495049504951" sap2010:WorkflowViewState.IdRef="Assign_34">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Mismatch with attendee")]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:Object">["Match"]</InArgument>
+                        </Assign.Value>
+                        <sap:WorkflowViewStateService.ViewState>
+                          <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                            <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                            <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                          </scg:Dictionary>
+                        </sap:WorkflowViewStateService.ViewState>
+                      </Assign>
+                    </Sequence>
+                  </If.Then>
+                  <If.Else>
+                    <Sequence DisplayName="Else" sap:VirtualizedContainerService.HintSize="468.59405940594064,165.3861386138614" sap2010:WorkflowViewState.IdRef="Sequence_29">
+                      <sap:WorkflowViewStateService.ViewState>
+                        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                          <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                        </scg:Dictionary>
+                      </sap:WorkflowViewStateService.ViewState>
+                      <Assign DisplayName="Assign Miss Match" sap:VirtualizedContainerService.HintSize="434.3762376237624,105.50495049504951" sap2010:WorkflowViewState.IdRef="Assign_35">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Mismatch with attendee")]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:Object">["Miss Match"]</InArgument>
+                        </Assign.Value>
+                        <sap:WorkflowViewStateService.ViewState>
+                          <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                            <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                            <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                          </scg:Dictionary>
+                        </sap:WorkflowViewStateService.ViewState>
+                      </Assign>
+                    </Sequence>
+                  </If.Else>
+                </If>
+                <ui:LogMessage DisplayName="Log Message -Match/MisMatch" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_36" Level="Info" Message="[&quot;Successfully Assign Match/MisMatch &quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <ui:WriteRange StartingCell="{x:Null}" WorkbookPathResource="{x:Null}" DataTable="[dt_forword]" DisplayName="Updating Excel Workbook2(forword)" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="WriteRange_11" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook2_forword_sheet&quot;).ToString()]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:WriteRange>
+                <ui:LogMessage DisplayName="Log Message -Updated forword file" sap:VirtualizedContainerService.HintSize="434.3762376237624,47.52475247524753" sap2010:WorkflowViewState.IdRef="LogMessage_28" Level="Info" Message="[&quot;updated the forwordFile &quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+              </Sequence>
+            </If.Then>
+            <If.Else>
+              <Sequence sap2010:Annotation.AnnotationText="if promocode is not regesterd in fusion sheet then perfoming given below" DisplayName="Else" sap:VirtualizedContainerService.HintSize="468.59405940594064,795.5643564356436" sap2010:WorkflowViewState.IdRef="Sequence_25">
+                <Sequence.Variables>
+                  <Variable x:TypeArguments="x:Int32" Name="cheek" />
+                  <Variable x:TypeArguments="x:Object" Name="cheek2" />
+                  <Variable x:TypeArguments="x:Int32" Name="DateDiff" />
+                </Sequence.Variables>
+                <sap:WorkflowViewStateService.ViewState>
+                  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+                    <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+                  </scg:Dictionary>
+                </sap:WorkflowViewStateService.ViewState>
+                <ui:LogMessage DisplayName="Log Message - code Not founded" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_29" Level="Info" Message="[&quot;Promocode Not-founded in fusion file.&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <ui:MultipleAssign sap2010:Annotation.AnnotationText="not found promo then assign &quot;N&quot; with currentdata" DisplayName="Multiple Assign &quot;N&quot; with Monitoring date" sap:VirtualizedContainerService.HintSize="434.3762376237624,87.44554455445545" sap2010:WorkflowViewState.IdRef="MultipleAssign_6">
+                  <ui:MultipleAssign.AssignOperations>
+                    <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_13">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:Object">[in_TransactionItem("RegisteredYN")]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:Object">["N"]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_14">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:Object">[in_TransactionItem("datereminder")]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:Object">[date.Today.ToString("MM-dd-yyyy")]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                    </scg:List>
+                  </ui:MultipleAssign.AssignOperations>
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                      <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:MultipleAssign>
+                <uda:UpdateEntityRecord x:TypeArguments="f:FeatForwardEntities" InputEntity="{x:Null}" IsInRecordView="{x:Null}" OutputEntity="{x:Null}" VisibleDynamicPropertiesInfo="{x:Null}" ContinueOnError="False" DisplayName="Update Entity Record" EntityId="73084690-7a8c-f011-b3cd-002248a1642d" ExpansionDepth="2" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="UpdateEntityRecord`1_2" InputEntityInFieldView="[new Feat_ForwordMonitoring.FeatForwardEntities() With {  .agingsincecodesent = Cstr(CInt((CDate(in_TransactionItem(&quot;datereminder&quot;)) - CDate(in_TransactionItem(&quot;datecodessenttorep&quot;))).TotalDays)),  .datereminder = DateTime.Parse(DateTime.Today.ToString(&quot;MM-dd-yyyy&quot;)),  .RegisteredYN = &quot;N&quot;, .Id = Guid.Parse(in_TransactionItem(&quot;id&quot;).ToString()) }]" RecordId="[Guid.Parse(in_TransactionItem(&quot;id&quot;).ToString())]" TimeoutInMs="30000">
+                  <uda:UpdateEntityRecord.State>
+                    <udam:RecordState RequiredFieldCount="8">
+                      <udam:RecordState.SelectedFields>
+                        <scg:List x:TypeArguments="udam:DynamicEntityField" Capacity="3">
+                          <udam:DynamicEntityField Id="90084690-7a8c-f011-b3cd-002248a1642d" Name="agingsincecodesent">
+                            <udam:DynamicEntityField.ArgumentValue>
+                              <InArgument x:TypeArguments="x:String">[Cstr(CInt((CDate(in_TransactionItem("datereminder")) - CDate(in_TransactionItem("datecodessenttorep"))).TotalDays))]</InArgument>
+                            </udam:DynamicEntityField.ArgumentValue>
+                          </udam:DynamicEntityField>
+                          <udam:DynamicEntityField Id="91084690-7a8c-f011-b3cd-002248a1642d" Name="datereminder">
+                            <udam:DynamicEntityField.ArgumentValue>
+                              <InArgument x:TypeArguments="s:DateTime">[DateTime.Parse(DateTime.Today.ToString("MM-dd-yyyy"))]</InArgument>
+                            </udam:DynamicEntityField.ArgumentValue>
+                          </udam:DynamicEntityField>
+                          <udam:DynamicEntityField Id="8f084690-7a8c-f011-b3cd-002248a1642d" Name="RegisteredYN">
+                            <udam:DynamicEntityField.ArgumentValue>
+                              <InArgument x:TypeArguments="x:String">N</InArgument>
+                            </udam:DynamicEntityField.ArgumentValue>
+                          </udam:DynamicEntityField>
+                        </scg:List>
+                      </udam:RecordState.SelectedFields>
+                    </udam:RecordState>
+                  </uda:UpdateEntityRecord.State>
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </uda:UpdateEntityRecord>
+                <ui:LogMessage DisplayName="Log Message - Updated Entities Data" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_30" Level="Info" Message="[&quot;Updated Entities Data Successfully.&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <ui:ReadRange Range="{x:Null}" WorkbookPathResource="{x:Null}" AddHeaders="True" DataTable="[dt_forword]" DisplayName="Read Range Workbook-2(forword)" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="ReadRange_8" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook2_forword_sheet&quot;).ToString()]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:ReadRange>
+                <ui:LogMessage DisplayName="Log Message -Read Forward File" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_38" Level="Info" Message="[&quot;Reading Forward File Sucessfully&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <Assign DisplayName="Find Promocode Row in Workbook-2" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="Assign_32">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="sd:DataRow">[drForwordPromoCode]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="sd:DataRow">[dt_forword.AsEnumerable().Where(Function(row) row("Code or Pass").ToString().Trim().Equals(in_TransactionItem("CompPassRegCode").ToString().Trim())).FirstOrDefault()]</InArgument>
+                  </Assign.Value>
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </Assign>
+                <ui:LogMessage DisplayName="Log Message -Promo Row" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_39" Level="Info" Message="[&quot;Successfully Founded promo Row&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <Assign DisplayName="Assign-Non-Registration Status" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="Assign_33">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:Object">[drForwordPromoCode("Registration Status")]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:Object">["Non-Registered"]</InArgument>
+                  </Assign.Value>
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </Assign>
+                <ui:LogMessage DisplayName="Log Message - Reg Status" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="LogMessage_37" Level="Info" Message="[&quot;Successfully Assign Register Status&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+                <ui:WriteRange StartingCell="{x:Null}" WorkbookPathResource="{x:Null}" DataTable="[dt_forword]" DisplayName="Updating Excel Workbook2(forword)" sap:VirtualizedContainerService.HintSize="434.3762376237624,57.02970297029703" sap2010:WorkflowViewState.IdRef="WriteRange_13" SheetName="[sheetName]" WorkbookPath="[in_Config(&quot;workbook2_forword_sheet&quot;).ToString()]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:WriteRange>
+                <ui:LogMessage DisplayName="Log Message -Updated forword file" sap:VirtualizedContainerService.HintSize="434.3762376237624,47.52475247524753" sap2010:WorkflowViewState.IdRef="LogMessage_31" Level="Info" Message="[&quot;updated the forwordFile&quot;]">
+                  <sap:WorkflowViewStateService.ViewState>
+                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                      <x:Boolean x:Key="IsPinned">False</x:Boolean>
+                    </scg:Dictionary>
+                  </sap:WorkflowViewStateService.ViewState>
+                </ui:LogMessage>
+              </Sequence>
+            </If.Else>
+          </If>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap:VirtualizedContainerService.HintSize="504.71287128712873,24.712871287128714" sap2010:WorkflowViewState.IdRef="Sequence_31">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              <x:Boolean x:Key="IsPinned">False</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+        </Sequence>
+      </If.Else>
+    </If>
   </Sequence>
 </Activity>

@@ -4,11 +4,17 @@
   "description": "In this process bot monitoring the tracker sheet which is workbook1 to check the code is assigned or not",
   "main": "Main.xaml",
   "dependencies": {
+    "UiPath.DataService.Activities": "[25.2.0]",
     "UiPath.Excel.Activities": "[3.2.0-preview]",
     "UiPath.System.Activities": "[25.6.1]"
   },
   "webServices": [],
-  "entitiesStores": [],
+  "entitiesStores": [
+    {
+      "serviceDocument": ".entities/EntitiesStore.json",
+      "namespace": "Feat_ForwordMonitoring"
+    }
+  ],
   "schemaVersion": "4.0",
   "studioVersion": "25.0.172.0",
   "projectVersion": "1.0.0",
